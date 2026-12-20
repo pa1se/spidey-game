@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Spidey Web Tap</title>
+  <style>
+    body {
+      font-family: "Trebuchet MS", sans-serif;
+      text-align: center;
+      color: #fff;
+      background: radial-gradient(circle at top, #1d4ed8, #0f172a 70%);
+      margin: 0;
+      padding: 20px;
+    }
+    .hud {
+      display: flex;
+      justify-content: center;
+      gap: 24px;
+      font-size: 1.3rem;
+      font-weight: bold;
+      margin-bottom: 12px;
+    }
+    #game-area {
+      width: 420px;
+      height: 420px;
+      margin: 0 auto;
+      position: relative;
+      border-radius: 16px;
+      border: 4px solid #f8fafc;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+      overflow: hidden;
+      background-color: #1e293b;
+      background-image:
+        repeating-radial-gradient(circle at center, rgba(255,255,255,0.12) 0 2px, transparent 2px 55px),
+        repeating-conic-gradient(rgba(255,255,255,0.08) 0deg 15deg, transparent 15deg 30deg);
+    }
+    #target {
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      position: absolute;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 0.75rem;
+      color: #fff;
+      border: 3px solid #fff;
+      box-shadow: 0 0 16px rgba(255, 255, 255, 0.5);
+      user-select: none;
+      transition: transform 0.08s ease;
+    }
+    #target:active {
+      transform: scale(0.9);
+    }
+    #restart-btn {
+      margin-top: 16px;
+      padding: 10px 22px;
+      font-size: 1rem;
+      font-weight: bold;
+      border: none;
+      border-radius: 999px;
+      background: #ef4444;
+      color: #fff;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>Team Spidey Web Tap</h1>
+  <div class="hud">
+    <div>Score: <span id="score">0</span></div>
+    <div>Time: <span id="time">30</span>s</div>
+    <div>Hero: <span id="hero-name">Spidey</span></div>
+  </div>
+
+  <div id="game-area">
+    <div id="target">THWIP!</div>
+  </div>
+
+  <button id="restart-btn">Play Again</button>
+
+  <script>
+    const heroes = [
+      { name: "Spidey", color: "#dc2626", label: "SPIDEY" },
+      { name: "Ghost-Spider", color: "#ec4899", label: "GHOST" },
+      { name: "Spin", color: "#0284c7", label: "SPIN" }
+    ];
+
+    const area = document.getElementById("game-area");
+    const target = document.getElementById("target");
+    const scoreEl = document.getElementById("score");
+    const timeEl = document.getElementById("time");
+    const heroEl = document.getElementById("hero-name");
+    const restartBtn = document.getElementById("restart-btn");
+
+    let score = 0;
+    let timeLeft = 30;
+    let heroIndex = 0;
+    let gameActive = true;
+    let timerId = null;
+
+    function applyHero() {
+      const h = heroes[heroIndex];
+      target.style.background = h.color;
+      target.textContent = h.label;
+      heroEl.textContent = h.name;
+    }
+
+    function moveTarget() {
+      const maxX = area.clientWidth - target.clientWidth;
+      const maxY = area.clientHeight - target.clientHeight;
+      target.style.left = Math.floor(Math.random() * maxX) + "px";
+      target.style.top = Math.floor(Math.random() * maxY) + "px";
+    }
+
+    function startGame() {
+      clearInterval(timerId);
+      score = 0;
+      timeLeft = 30;
+      heroIndex = 0;
+      gameActive = true;
+      scoreEl.textContent = score;
+      timeEl.textContent = timeLeft;
+      target.style.display = "flex";
+      applyHero();
+      moveTarget();
+
+      timerId = setInterval(() => {
+        timeLeft--;
+        timeEl.textContent = timeLeft;
+        if (timeLeft <= 0) {
+          clearInterval(timerId);
+          gameActive = false;
+          target.style.display = "none";
+          heroEl.textContent = "Web-Out! Final: " + score;
+        }
+      }, 1000);
+    }
+
+    target.addEventListener("click", () => {
+      if (!gameActive) return;
+      score++;
+      scoreEl.textContent = score;
+      heroIndex = (heroIndex + 1) % heroes.length;
+      applyHero();
+      moveTarget();
+    });
+
+    restartBtn.addEventListener("click", startGame);
+
+    startGame();
+  </script>
+</body>
+</html>
